@@ -35,14 +35,16 @@ installs each unit with its own `install.sh`, checks it, and rolls it back on fa
 
 ## Canica kit updates
 
-The same key signs a second channel: release `canica-<firmware slug>` holds the Canica kit the
-console installs next. `canica/kit.env` on `main` pins that installer, a release asset of
+Release `canica-<firmware slug>` holds the Canica kit consoles install next. It has its own
+keys: `canica/keys` holds the channel's two public keys (signing and backup), and every kit
+seals them. `canica/kit.env` on `main` pins that kit's installer, a release asset of
 [eduarbo/canica](https://github.com/eduarbo/canica), by size and SHA-256. When the pin changes,
 `.github/workflows/canica-kit.yml` checks the download against it, proves that the published
 kit upgrades to the new one, signs a manifest of kind `canica-kit` and publishes it. On the
-console, `canica_updater` verifies the manifest with the key it already trusts for the fixes,
-runs the kit's own installer while the menu is free, restarts the menu and says each step on
-screen. `fix_updater` refuses that kind of manifest, and `canica_updater` refuses every other.
+console, the updater inside the installed kit verifies the manifest with the keys that kit
+sealed, downloads the installer and checks that it can install, then asks on the menu by
+default; START → Canica makes updates automatic or turns them off. It never installs during a
+game. `fix_updater` refuses that kind of manifest, and the kit's updater refuses every other.
 
 ## License
 
